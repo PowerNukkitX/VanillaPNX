@@ -1,0 +1,4 @@
+# if -1, a new paper server will start. If not -1, VanillaPNX connects to the server with the corresponding port. That server has to run PaperBridge.
+port: -1
+# increases your world file size, but chunks don't have to be regenerated once they were unloaded.
+save-chunks: true

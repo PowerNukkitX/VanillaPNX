@@ -9,6 +9,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.ToString;
 import org.bukkit.*;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.powernukkitx.vanillagen.PaperBridge;
 import org.powernukkitx.vanillagen.packet.ChunkTerrainDataPacket;
 import org.powernukkitx.vanillagen.packet.objects.BlockData;
@@ -43,14 +44,15 @@ public class WorldInfo {
     public void tick() {
         chunkPacketThreads.removeIf(thread -> !thread.isAlive());
         if(!chunkQueue.isEmpty()) {
-            if (chunkPacketThreads.size() < 32) {
+            if (chunkPacketThreads.size() < PaperBridge.get().getConfiguration().getInt("chunkPacketThreads", 32)) {
                 Thread thread = new Thread(() -> {
                     LongOpenHashSet reserve = new LongOpenHashSet();
                     long minPriority = -1;
                     for(var chunkHash : new Long2LongOpenHashMap(new HashMap<>(chunkQueue)).long2LongEntrySet().stream().sorted(Comparator.comparingLong(Long2LongMap.Entry::getLongValue)).toArray()) {
                         var entry = ((Long2LongMap.Entry) chunkHash);
                         if(minPriority == -1) minPriority = entry.getLongValue();
-                        if(reserve.size() < (minPriority < 2 ? 4 : 2)) {
+                        FileConfiguration configuration = PaperBridge.get().getConfiguration();
+                        if(reserve.size() < (minPriority < 2 ? configuration.getInt("largeChunkBash", 4) : configuration.getInt("smallChunkBash", 2))) {
                             long hash = entry.getLongKey();
                             chunkQueue.remove(hash);
                             reserve.add(hash);

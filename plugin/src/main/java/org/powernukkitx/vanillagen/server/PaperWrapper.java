@@ -56,9 +56,7 @@ public class PaperWrapper {
                         Pattern pattern = Pattern.compile("PNXSocketPortInfo=([0-9]*);");
                         Matcher matcher = pattern.matcher(line);
                         if(matcher.find()) {
-                            int port = VanillaPNX.get().getServer().getPort();
-                            this.socket = new PNXNettyImpl(port, Integer.parseInt(matcher.group(1)));
-                            this.socket.send(new ClientHelloPacket(port, ProcessHandle.current().pid()));
+                            setServer(Integer.parseInt(matcher.group(1)));
                         }
                     }
                 }
@@ -81,6 +79,12 @@ public class PaperWrapper {
         errThread.start();
     }
 
+    public void setServer(int serverPort) {
+        int port = VanillaPNX.get().getServer().getPort();
+        this.socket = new PNXNettyImpl(port, serverPort);
+        this.socket.send(new ClientHelloPacket(port, ProcessHandle.current().pid()));
+    }
+
     public void stop() {
         writeConsole("stop");
     }
@@ -92,11 +96,13 @@ public class PaperWrapper {
     }
 
     public void writeConsole(String command) {
-        PrintWriter stdin = new PrintWriter(
-                new BufferedWriter(
-                        new OutputStreamWriter(process.getOutputStream())), true);
+        if(process != null) {
+            PrintWriter stdin = new PrintWriter(
+                    new BufferedWriter(
+                            new OutputStreamWriter(process.getOutputStream())), true);
 
-        stdin.println(command);
+            stdin.println(command);
+        }
     }
 
     @SneakyThrows

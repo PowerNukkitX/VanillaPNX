@@ -1,0 +1,4 @@
+standalone: false
+chunkPacketThreads: 32
+smallChunkBatch: 2
+largeChunkBash: 4

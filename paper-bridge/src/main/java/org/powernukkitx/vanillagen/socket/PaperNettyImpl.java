@@ -46,7 +46,7 @@ public class PaperNettyImpl extends NettySocketServer {
         } else if(packet instanceof ClientHeartbeatPacket) {
             heartbeatTime = System.currentTimeMillis();
         } else if(packet instanceof WorldInfoPacket info) {
-            server.addWorldInfo(new WorldInfo(info.name, info.seed, info.dimension, server));
+            Bukkit.getServer().getScheduler().scheduleSyncDelayedTask(PaperBridge.get(), () -> server.addWorldInfo(new WorldInfo(info.name, info.seed, info.dimension, server)));
         } else if(packet instanceof ChunkRequestPacket request) {
             for(ChunkInfo element : request.chunks) {
                 server.getWorlds().get(request.levelName).queueChunk(element.chunkHash, element.priority);

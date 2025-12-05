@@ -63,8 +63,7 @@ public abstract class NettySocketServer {
                 throw new RuntimeException(e);
             }
         } catch (Exception e) {
-            System.out.println("Connection to Paper Server timed out! If this spams your console, reboot the server!");
-            e.printStackTrace();
+            System.out.println("Could not send " + packet.getClass().getSimpleName() + "!");
         }
     }
 
