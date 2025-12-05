@@ -22,9 +22,14 @@ public class VanillaPNX extends PluginBase {
     @Override
     public void onLoad() {
         instance = this;
-        getDataFolder().mkdir();
+        this.saveDefaultConfig();
         wrapper = new PaperWrapper(new File(getDataFolder(), "paper"));
-        wrapper.start();
+        Config config = getConfig();
+        int port = config.getInt("port", -1);
+        if(port < 0) {
+            wrapper.start();
+        } else wrapper.setServer(port);
+        while(getWrapper().getSocket() == null);
         try {
             Registries.GENERATE_STAGE.register(VanillaGenerateStage.NAME, VanillaGenerateStage.class);
             Registries.GENERATOR.register(VanillaGenerator.NAME, VanillaGenerator.class);
@@ -57,18 +62,4 @@ public class VanillaPNX extends PluginBase {
         return wrapper;
     }
 
-    @Override
-    public void saveDefaultConfig() {
-        File file = new File(getDataFolder(), "config.yml");
-        if(!file.exists()) {
-            try {
-                file.createNewFile();
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
-        }
-        Config config = new Config(file);
-        if(!config.exists("save-chunks")) config.set("save-chunks", true);
-        config.save();
-    }
 }

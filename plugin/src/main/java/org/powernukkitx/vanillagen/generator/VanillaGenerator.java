@@ -79,7 +79,7 @@ public class VanillaGenerator extends Generator {
                 }
                 BlockState state = MappingRegistries.BLOCKS.getPNXBlock(new JeBlockState(rawState));
                 if(state == null) {
-                    Server.getInstance().getLogger().info("Received block from Paper Subserver which cannot be parsed: " + rawState);
+                    Server.getInstance().getLogger().debug("Received block from Paper Subserver which cannot be parsed: " + rawState);
                     state = BlockUnknown.PROPERTIES.getDefaultState();
                 }
                 if(state.toBlock() instanceof BlockEntityHolder<?>) blockEntity = true;

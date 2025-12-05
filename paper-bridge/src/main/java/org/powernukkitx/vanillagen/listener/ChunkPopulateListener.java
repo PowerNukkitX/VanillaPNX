@@ -9,14 +9,10 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.world.ChunkPopulateEvent;
 import org.powernukkitx.vanillagen.PaperBridge;
-import org.powernukkitx.vanillagen.packet.ChunkTerrainDataPacket;
 import org.powernukkitx.vanillagen.packet.PopulationPacket;
-import org.powernukkitx.vanillagen.packet.objects.ChunkData;
 import org.powernukkitx.vanillagen.packet.objects.EntityData;
 import org.powernukkitx.vanillagen.packet.objects.entity.EntityExtra;
 import org.powernukkitx.vanillagen.packet.objects.entity.ItemFrameData;
-import org.powernukkitx.vanillagen.utils.ChunkHash;
-import org.powernukkitx.vanillagen.utils.WorldInfo;
 
 
 public class ChunkPopulateListener implements Listener {
@@ -25,6 +21,10 @@ public class ChunkPopulateListener implements Listener {
     public void on(ChunkPopulateEvent event) {
         World world = event.getWorld();
         Chunk chunk = event.getChunk();
+        if(PaperBridge.get().getSocket().getServer() == null) {
+            PaperBridge.get().getLogger().warning("Paper is generating chunks without having a connection to PowerNukkitX.");
+            return;
+        }
         if(PaperBridge.get().getSocket().getServer().getWorlds().containsKey(world.getName())) {
             ObjectOpenHashSet<EntityData> entities = new ObjectOpenHashSet<>();
             for (Entity entity : chunk.getEntities()) {
@@ -37,13 +37,11 @@ public class ChunkPopulateListener implements Listener {
                 entities.add(entityData);
             }
 
-
             PopulationPacket packet = new PopulationPacket();
             packet.levelName = world.getName();
             packet.entityData = entities.toArray(EntityData[]::new);
             PaperBridge.get().getSocket().send(packet);
         }
-
     }
 
     private void writeExtra(Entity entity, EntityData data) {
